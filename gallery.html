@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gallery — Bonsai Building</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --forest:  #0D1A0E;
+      --forest-mid: #1A2E1C;
+      --moss:    #3D5A3A;
+      --cedar:   #D0A44C;
+      --birch:   #F7F3EC;
+      --bark:    #F0EDE6;
+      --bark-lt: #C8C2B6;
+      --card:    #162418;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Source Sans 3', sans-serif; background: #0D1A0E; color: #F0EDE6; overflow-x: hidden; }
+
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1rem 2.5rem; background: rgba(13,26,14,0.98); backdrop-filter: blur(8px); }
+    .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--birch); letter-spacing: 0.02em; text-decoration: none; }
+    .nav-logo span { color: var(--cedar); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: rgba(247,243,236,0.75); text-decoration: none; font-size: 0.83rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--cedar); }
+
+    .gallery-header { padding: 8rem 2.5rem 3rem; text-align: center; background: #0D1A0E; color: #F0EDE6; }
+    .gallery-header h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 5vw, 4rem); margin-bottom: 1rem; }
+    .gallery-header p { font-size: 1.1rem; max-width: 600px; margin: 0 auto; opacity: 0.85; }
+
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; padding: 2rem 2.5rem 4rem; max-width: 1400px; margin: 0 auto; }
+    .gallery-item { overflow: hidden; border-radius: 4px; background: #ddd; }
+    .gallery-item img { width: 100%; height: 280px; object-fit: cover; display: block; transition: transform 0.4s; }
+    .gallery-item:hover img { transform: scale(1.05); }
+
+    footer { background: #0A140B; color: rgba(247,243,236,0.65); text-align: center; padding: 2rem; }
+    .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--birch); margin-bottom: 0.4rem; }
+    .footer-logo span { color: var(--cedar); }
+    .footer-copy { font-size: 0.8rem; }
+
+
+    .nav-toggle { display: none; background: none; border: none; cursor: pointer; padding: 0.4rem; }
+    .nav-toggle span { display: block; width: 22px; height: 2px; background: var(--birch); margin: 5px 0; border-radius: 1px; }
+    @media (max-width: 900px) {
+      .nav-toggle { display: block; }
+      .nav-links { display: none; position: absolute; top: 100%; right: 0; left: 0; background: rgba(13,26,14,0.98); flex-direction: column; padding: 1rem 2rem 1.5rem; gap: 1.2rem; }
+      .nav-links.open { display: flex; }
+    }
+
+    @media (max-width: 800px) {
+      nav { padding: 1rem 1.2rem; }
+      .nav-links { gap: 1rem; }
+      .gallery-header { padding: 6rem 1.5rem 2rem; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; padding: 1.5rem 1rem 3rem; gap: 0.5rem; }
+      .gallery-item img { height: 200px; }
+    }
+    @media (max-width: 500px) {
+      .gallery-grid { grid-template-columns: 1fr; }
+      .gallery-item img { height: 240px; }
+    }
+/* Lightbox styles */
+.lightbox-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.92);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+.lightbox-overlay.active { display: flex; }
+.lightbox-img {
+  max-width: 90vw;
+  max-height: 90vh;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lightbox-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  font-size: 28px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+  z-index: 10;
+  user-select: none;
+}
+.lightbox-arrow:hover { background: rgba(255,255,255,0.3); }
+.lightbox-arrow.left { left: 20px; }
+.lightbox-arrow.right { right: 20px; }
+.lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: 10;
+}
+.lightbox-close:hover { background: rgba(255,255,255,0.3); }
+img { cursor: pointer; }
+  
+.lightbox-gallery-btn {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--cedar, #D0A44C);
+  color: #0D1A0E;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.5rem 1.2rem;
+  border-radius: 2px;
+  z-index: 11;
+}
+.lightbox-gallery-btn:hover { background: #E0B85A; }
+
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Bonsai <span>Building</span></a>
+  <button class="nav-toggle" aria-label="Menu"><span></span><span></span><span></span></button>
+  <ul class="nav-links">
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#products">Structures</a></li>
+    <li><a href="index.html#process">Process</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+    <li><a href="downpayment.html">Down Payment</a></li>
+    <li><a href="index.html#contact">Get a Quote</a></li>
+  </ul>
+</nav>
+
+<div class="gallery-header">
+  <h1>Gallery</h1>
+  <p>Sheds, lean-tos, and small outdoor structures built for the Willamette Valley and Northwest Oregon.</p>
+</div>
+
+<div class="gallery-grid">
+    <div class="gallery-item">
+      <img src="images/shed05.jpg" alt="Structure 1" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed16.jpg" alt="Structure 2" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed03.jpg" alt="Structure 3" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed12.jpg" alt="Structure 4" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed01.jpg" alt="Structure 5" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed04.jpg" alt="Structure 6" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed07.jpg" alt="Structure 7" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed08.jpg" alt="Structure 8" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed09.jpg" alt="Structure 9" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed10.jpg" alt="Structure 10" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed11.jpg" alt="Structure 11" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed13.jpg" alt="Structure 12" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed14.jpg" alt="Structure 13" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed15.jpg" alt="Structure 14" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed18.jpg" alt="Structure 15" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed20.jpg" alt="Structure 16" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed22.jpg" alt="Structure 17" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed23.jpg" alt="Structure 18" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed24.jpg" alt="Structure 19" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed25.jpg" alt="Structure 20" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed26.jpg" alt="Structure 21" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed02.jpg" alt="Structure 22" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed06.jpg" alt="Structure 23" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed17.jpg" alt="Structure 24" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed19.jpg" alt="Structure 25" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed27.jpg" alt="Structure 26" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed28.jpg" alt="Structure 27" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed29.jpg" alt="Structure 28" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed30.jpg" alt="Structure 29" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed31.jpg" alt="Structure 30" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed32.jpg" alt="Structure 31" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed33.jpg" alt="Structure 32" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed34.jpg" alt="Structure 33" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed35.jpg" alt="Structure 34" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed36.jpg" alt="Structure 35" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/shed37.jpg" alt="Structure 36" loading="lazy" decoding="async">
+    </div>
+    <div class="gallery-item">
+      <img src="images/frog-jump.jpg" alt="Frog" loading="lazy" decoding="async">
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">Bonsai <span>Building</span></div>
+  <p class="footer-copy">© 2026 Bonsai Building. Sheds & Lean-Tos · Willamette Valley & Northwest Oregon. All rights reserved.</p>
+</footer>
+
+
+
+<script>
+document.querySelectorAll('.nav-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelector('.nav-links').classList.toggle('open');
+  });
+});
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.querySelector('.nav-links').classList.remove('open');
+  });
+});
+</script>
+<script>
+(function() {
+  const ALL_SITE_IMAGES = ["images/shed05.jpg", "images/shed16.jpg", "images/shed03.jpg", "images/shed12.jpg", "images/shed01.jpg", "images/shed04.jpg", "images/shed07.jpg", "images/shed08.jpg", "images/shed09.jpg", "images/shed10.jpg", "images/shed11.jpg", "images/shed13.jpg", "images/shed14.jpg", "images/shed15.jpg", "images/shed18.jpg", "images/shed20.jpg", "images/shed22.jpg", "images/shed23.jpg", "images/shed24.jpg", "images/shed25.jpg", "images/shed26.jpg", "images/shed02.jpg", "images/shed06.jpg", "images/shed17.jpg", "images/shed19.jpg", "images/shed27.jpg", "images/shed28.jpg", "images/shed29.jpg", "images/shed30.jpg", "images/shed31.jpg", "images/shed32.jpg", "images/shed33.jpg", "images/shed34.jpg", "images/shed35.jpg", "images/shed36.jpg", "images/shed37.jpg", "images/frog-jump.jpg"];
+
+  // Preload all images for faster switching
+  ALL_SITE_IMAGES.forEach(src => { const i = new Image(); i.src = src; });
+
+  const images = Array.from(document.querySelectorAll('img')).filter(img => img.src && !img.src.includes('data:'));
+  const isGalleryPage = window.location.pathname.includes('gallery');
+
+  // On gallery page show full list; elsewhere one of each (already unique)
+  const srcs = ALL_SITE_IMAGES.map(p => new URL(p, window.location.href).href);
+
+  const overlay = document.createElement('div');
+  overlay.className = 'lightbox-overlay';
+  overlay.innerHTML = `
+    <button class="lightbox-close" aria-label="Close">&times;</button>
+    <a href="gallery.html" class="lightbox-gallery-btn">View Gallery</a>
+    <button class="lightbox-arrow left" aria-label="Previous">&#8249;</button>
+    <img class="lightbox-img" alt="">
+    <button class="lightbox-arrow right" aria-label="Next">&#8250;</button>
+  `;
+  document.body.appendChild(overlay);
+
+  const lbImg = overlay.querySelector('.lightbox-img');
+  const closeBtn = overlay.querySelector('.lightbox-close');
+  const leftArrow = overlay.querySelector('.lightbox-arrow.left');
+  const rightArrow = overlay.querySelector('.lightbox-arrow.right');
+
+  let currentIndex = 0;
+  let isOpen = false;
+
+  function openLightbox(clickedSrc) {
+    const full = new URL(clickedSrc, window.location.href).href;
+    currentIndex = srcs.findIndex(s => s === full || s.endsWith(clickedSrc.split('/').pop()));
+    if (currentIndex < 0) currentIndex = 0;
+    lbImg.src = srcs[currentIndex];
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    isOpen = true;
+  }
+
+  function closeLightbox() {
+    overlay.classList.remove('active');
+    document.body.style.overflow = '';
+    isOpen = false;
+  }
+
+  function showNext() {
+    currentIndex = (currentIndex + 1) % srcs.length;
+    lbImg.src = srcs[currentIndex];
+  }
+
+  function showPrev() {
+    currentIndex = (currentIndex - 1 + srcs.length) % srcs.length;
+    lbImg.src = srcs[currentIndex];
+  }
+
+  leftArrow.addEventListener('click', (e) => { e.stopPropagation(); showPrev(); });
+  rightArrow.addEventListener('click', (e) => { e.stopPropagation(); showNext(); });
+  closeBtn.addEventListener('click', closeLightbox);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeLightbox(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (!isOpen) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') showPrev();
+    if (e.key === 'ArrowRight') showNext();
+  });
+
+  
+
+  
+  let scale = 1;
+  let offsetX = 0;
+  let startDistance = 0;
+  let startScale = 1;
+  let startOffsetX = 0;
+  let pullStartY = 0;
+  let currentPull = 0;
+  let isPulling = false;
+  let lastTap = 0;
+  let panStartX = 0;
+  let isPanning = false;
+
+  function getDistance(t1, t2) {
+    return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+  }
+
+  function applyTransform() {
+    const pullScale = Math.max(0.35, 1 - currentPull / 350);
+    const y = currentPull * 0.25;
+    lbImg.style.transform = `translate(${offsetX}px, ${y}px) scale(${scale * pullScale})`;
+    lbImg.style.transition = (isPulling || isPanning) ? 'none' : 'transform 0.2s ease';
+  }
+
+  function maxPan() {
+    if (scale <= 1) return 0;
+    const w = lbImg.offsetWidth || window.innerWidth * 0.9;
+    return (w * (scale - 1)) / 2;
+  }
+
+  overlay.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      startDistance = getDistance(e.touches[0], e.touches[1]);
+      startScale = scale;
+      isPulling = false;
+      isPanning = false;
+    } else if (e.touches.length === 1) {
+      const t = e.touches[0];
+      pullStartY = t.clientY;
+      panStartX = t.clientX;
+      startOffsetX = offsetX;
+      currentPull = 0;
+      isPulling = true;
+      isPanning = false;
+    }
+  }, { passive: true });
+
+  overlay.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      const dist = getDistance(e.touches[0], e.touches[1]);
+      scale = Math.min(2, Math.max(1, startScale * (dist / startDistance)));
+      if (scale <= 1) offsetX = 0;
+      applyTransform();
+      return;
+    }
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      const dx = t.clientX - panStartX;
+      const dy = t.clientY - pullStartY;
+      const angle = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI);
+      const isMostlyVertical = angle > 60 && angle < 120; // within ~30° of vertical
+
+      if (isMostlyVertical && dy > 0 && scale <= 1.05) {
+        // Pull-down close gesture
+        isPulling = true;
+        isPanning = false;
+        currentPull = Math.max(0, dy);
+        applyTransform();
+      } else if (Math.abs(dx) > Math.abs(dy) && scale > 1.05) {
+        // Pan while zoomed
+        e.preventDefault();
+        isPanning = true;
+        isPulling = false;
+        currentPull = 0;
+        const limit = maxPan();
+        offsetX = Math.max(-limit, Math.min(limit, startOffsetX + dx));
+        applyTransform();
+      }
+    }
+  }, { passive: false });
+
+  overlay.addEventListener('touchend', (e) => {
+    if (e.touches.length === 0) {
+      // Double-tap detection
+      const now = Date.now();
+      if (now - lastTap < 300 && scale <= 1.05 && currentPull < 20) {
+        scale = 2;
+        offsetX = 0;
+        applyTransform();
+        lastTap = 0;
+      } else if (now - lastTap < 300 && scale > 1.05) {
+        scale = 1;
+        offsetX = 0;
+        applyTransform();
+        lastTap = 0;
+      } else {
+        lastTap = now;
+      }
+
+      // Close only if still clearly pulled down at release
+      if (isPulling && currentPull > 100 && scale <= 1.05) {
+        closeLightbox();
+      }
+      currentPull = 0;
+      isPulling = false;
+      isPanning = false;
+      applyTransform();
+    }
+    if (e.touches.length < 2) startDistance = 0;
+  }, { passive: true });
+
+  // Horizontal swipe to change photo
+  // - When not zoomed: normal side swipe switches photos
+  // - When zoomed: only switches if you are already at the edge and swipe further in that direction
+  let swipeStartX = 0;
+  overlay.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) swipeStartX = e.touches[0].clientX;
+  }, { passive: true });
+  overlay.addEventListener('touchend', (e) => {
+    if (e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - swipeStartX;
+    const dy = e.changedTouches[0].clientY - pullStartY;
+    const angle = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI);
+    const isHorizontal = angle < 40 || angle > 140;
+    if (!isHorizontal || Math.abs(dx) < 50) return;
+
+    if (scale <= 1.05) {
+      // Not zoomed: switch photos
+      if (dx < 0) showNext(); else showPrev();
+    } else {
+      // Zoomed: only switch if already at the edge
+      const limit = maxPan();
+      const atRightEdge = offsetX <= -limit + 10;
+      const atLeftEdge = offsetX >= limit - 10;
+      if (dx < 0 && atRightEdge) showNext();
+      else if (dx > 0 && atLeftEdge) showPrev();
+    }
+  }, { passive: true });
+  const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+  images.forEach(img => {
+    if (isTouch) {
+      let startX = 0, startY = 0, moved = false, startTime = 0;
+      img.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX; startY = e.touches[0].clientY; moved = false; startTime = Date.now();
+      }, { passive: true });
+      img.addEventListener('touchmove', (e) => {
+        if (Math.abs(e.touches[0].clientX - startX) > 12 || Math.abs(e.touches[0].clientY - startY) > 12) moved = true;
+      }, { passive: true });
+      img.addEventListener('touchend', (e) => {
+        if (!moved && Date.now() - startTime < 400) { e.preventDefault(); openLightbox(img.src); }
+      });
+    } else {
+      img.addEventListener('click', () => openLightbox(img.src));
+    }
+  });
+})();
+</script>
+
+<script>
+(function() {
+  const ALL_SITE_IMAGES = ["images/shed05.jpg", "images/shed16.jpg", "images/shed03.jpg", "images/shed12.jpg", "images/shed01.jpg", "images/shed04.jpg", "images/shed07.jpg", "images/shed08.jpg", "images/shed09.jpg", "images/shed10.jpg", "images/shed11.jpg", "images/shed13.jpg", "images/shed14.jpg", "images/shed15.jpg", "images/shed18.jpg", "images/shed20.jpg", "images/shed22.jpg", "images/shed23.jpg", "images/shed24.jpg", "images/shed25.jpg", "images/shed26.jpg", "images/shed02.jpg", "images/shed06.jpg", "images/shed17.jpg", "images/shed19.jpg", "images/shed27.jpg", "images/shed28.jpg", "images/shed29.jpg", "images/shed30.jpg", "images/shed31.jpg", "images/shed32.jpg", "images/shed33.jpg", "images/shed34.jpg", "images/shed35.jpg", "images/shed36.jpg", "images/shed37.jpg", "images/frog-jump.jpg"];
+
+  // Gentle progressive preload: start after page is interactive, one image every 120ms
+  function gentlePreload() {
+    let i = 0;
+    function loadNext() {
+      if (i >= ALL_SITE_IMAGES.length) return;
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = ALL_SITE_IMAGES[i];
+      i++;
+      setTimeout(loadNext, 120);
+    }
+    // Wait until the browser is idle
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(() => setTimeout(loadNext, 400), { timeout: 2000 });
+    } else {
+      setTimeout(loadNext, 800);
+    }
+  }
+  gentlePreload();
+})();
+</script>
+
+</body>
+</html>
