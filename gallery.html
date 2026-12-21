@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gallery — Bonsai Building</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --forest:  #1C2B1A;
+      --moss:    #4A6741;
+      --cedar:   #C8A96E;
+      --birch:   #F7F3EC;
+      --bark:    #2E2218;
+      --bark-lt: #5C4033;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Source Sans 3', sans-serif; background: var(--birch); color: var(--bark); overflow-x: hidden; }
+
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1rem 2.5rem; background: rgba(28,43,26,0.97); backdrop-filter: blur(8px); }
+    .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--birch); letter-spacing: 0.02em; text-decoration: none; }
+    .nav-logo span { color: var(--cedar); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: rgba(247,243,236,0.75); text-decoration: none; font-size: 0.83rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--cedar); }
+
+    .gallery-header { padding: 8rem 2.5rem 3rem; text-align: center; background: var(--forest); color: var(--birch); }
+    .gallery-header h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 5vw, 4rem); margin-bottom: 1rem; }
+    .gallery-header p { font-size: 1.1rem; max-width: 600px; margin: 0 auto; opacity: 0.85; }
+
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; padding: 2rem 2.5rem 4rem; max-width: 1400px; margin: 0 auto; }
+    .gallery-item { overflow: hidden; border-radius: 4px; background: #ddd; }
+    .gallery-item img { width: 100%; height: 280px; object-fit: cover; display: block; transition: transform 0.4s; }
+    .gallery-item:hover img { transform: scale(1.05); }
+
+    footer { background: var(--forest); color: rgba(247,243,236,0.6); text-align: center; padding: 2rem; }
+    .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--birch); margin-bottom: 0.4rem; }
+    .footer-logo span { color: var(--cedar); }
+    .footer-copy { font-size: 0.8rem; }
+
+    @media (max-width: 800px) {
+      nav { padding: 1rem 1.2rem; }
+      .nav-links { gap: 1rem; }
+      .gallery-header { padding: 6rem 1.5rem 2rem; }
+      .gallery-grid { grid-template-columns: 1fr 1fr; padding: 1.5rem 1rem 3rem; gap: 0.5rem; }
+      .gallery-item img { height: 200px; }
+    }
+    @media (max-width: 500px) {
+      .gallery-grid { grid-template-columns: 1fr; }
+      .gallery-item img { height: 240px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Bonsai <span>Building</span></a>
+  <ul class="nav-links">
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#products">Structures</a></li>
+    <li><a href="index.html#process">Process</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+    <li><a href="index.html#contact">Get a Quote</a></li>
+  </ul>
+</nav>
+
+<div class="gallery-header">
+  <h1>Gallery</h1>
+  <p>Sheds, lean-tos, and small outdoor structures built for the Willamette Valley and Northwest Oregon.</p>
+</div>
+
+<div class="gallery-grid">
+  <div class="gallery-item"><img src="images/shed02.jpg" alt="Shed structure" /></div>
+  <div class="gallery-item"><img src="images/shed06.jpg" alt="Shed structure" /></div>
+  <div class="gallery-item"><img src="images/shed17.jpg" alt="Shed structure" /></div>
+  <div class="gallery-item"><img src="images/shed19.jpg" alt="Shed structure" /></div>
+  <div class="gallery-item"><img src="images/shed27.jpg" alt="Shed structure" /></div>
+  <div class="gallery-item"><img src="images/shed28.jpg" alt="Shed structure" /></div>
+  <div class="gallery-item"><img src="images/shed29.jpg" alt="Shed structure" /></div>
+  <div class="gallery-item"><img src="images/shed30.jpg" alt="Shed structure" /></div>
+  <div class="gallery-item"><img src="images/shed31.jpg" alt="Shed structure" /></div>
+  <div class="gallery-item"><img src="images/shed32.jpg" alt="Shed structure" /></div>
+  <div class="gallery-item"><img src="images/shed33.jpg" alt="Shed structure" /></div>
+  <div class="gallery-item"><img src="images/shed34.jpg" alt="Shed structure" /></div>
+  <div class="gallery-item"><img src="images/shed35.jpg" alt="Shed structure" /></div>
+  <div class="gallery-item"><img src="images/shed36.jpg" alt="Shed structure" /></div>
+  <div class="gallery-item"><img src="images/shed37.jpg" alt="Shed structure" /></div>
+</div>
+
+<footer>
+  <div class="footer-logo">Bonsai <span>Building</span></div>
+  <p class="footer-copy">© 2026 Bonsai Building. Sheds & Lean-Tos · Willamette Valley & Northwest Oregon. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
