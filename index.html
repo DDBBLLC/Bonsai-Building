@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bonsai Building — Sheds & Lean-Tos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --forest:  #0D1A0E;
+      --forest-mid: #1A2E1C;
+      --moss:    #3D5A3A;
+      --cedar:   #D0A44C;
+      --birch:   #F7F3EC;
+      --bark:    #F0EDE6;
+      --bark-lt: #C8C2B6;
+      --card:    #162418;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Source Sans 3', sans-serif; background: var(--forest); color: var(--bark); overflow-x: hidden; }
+
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1rem 2.5rem; background: rgba(13,26,14,0.98); backdrop-filter: blur(8px); }
+    .nav-logo { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--birch); letter-spacing: 0.02em; }
+    .nav-logo span { color: var(--cedar); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: rgba(247,243,236,0.75); text-decoration: none; font-size: 0.83rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--cedar); }
+
+    .hero { height: 100vh; min-height: 600px; position: relative; overflow: hidden; display: flex; align-items: flex-end; }
+    .hero-bg { position: absolute; inset: 0; background-image: url('images/shed21.jpg'); background-size: cover; background-position: center 30%; }
+    .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(13,26,14,0.92) 0%, rgba(13,26,14,0.45) 55%, rgba(13,26,14,0.15) 100%); }
+    .hero-content { position: relative; z-index: 2; padding: 0 2.5rem 5rem; max-width: 800px; }
+    .hero-eyebrow { font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--cedar); font-weight: 700; margin-bottom: 1rem; }
+    .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(3rem, 7vw, 6.5rem); font-weight: 900; line-height: 0.95; color: var(--birch); margin-bottom: 1.4rem; }
+    .hero h1 .gold { color: var(--cedar); display: block; }
+    .hero-sub { font-size: 1.1rem; line-height: 1.65; color: rgba(247,243,236,0.82); max-width: 520px; margin-bottom: 2.2rem; font-weight: 300; }
+    .btn-primary { display: inline-block; background: var(--cedar); color: var(--forest); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; padding: 0.9rem 2rem; transition: background 0.2s, transform 0.15s; }
+    .btn-primary:hover { background: #E0B85A; transform: translateY(-2px); }
+    .btn-outline { display: inline-block; border: 1.5px solid rgba(247,243,236,0.4); color: var(--birch); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; padding: 0.88rem 2rem; margin-left: 1rem; transition: border-color 0.2s, color 0.2s; }
+    .btn-outline:hover { border-color: var(--cedar); color: var(--cedar); }
+
+    .strip { background: var(--forest-mid); padding: 1rem 2.5rem; display: flex; gap: 2.5rem; align-items: center; overflow: hidden; flex-wrap: wrap; }
+    .strip-item { font-size: 0.75rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; color: var(--cedar); white-space: nowrap; }
+    .strip-dot { width: 4px; height: 4px; background: var(--cedar); border-radius: 50%; opacity: 0.4; flex-shrink: 0; }
+
+    .mosaic { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 260px 260px; gap: 4px; }
+    .mosaic-item { overflow: hidden; }
+    .mosaic-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s ease; }
+    .mosaic-item:hover img { transform: scale(1.05); }
+    .mosaic-item.tall { grid-row: span 2; }
+
+    .about-section { background: var(--forest); padding: 6rem 2.5rem; }
+    .about-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+    .about-photos { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 200px 200px; gap: 6px; }
+    .about-photo { overflow: hidden; }
+    .about-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s; }
+    .about-photo:hover img { transform: scale(1.04); }
+    .about-photo.tall { grid-row: span 2; }
+    .section-label { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--cedar); font-weight: 700; margin-bottom: 0.8rem; }
+    .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 700; color: var(--birch); line-height: 1.15; margin-bottom: 1.2rem; }
+    .section-body { font-size: 1rem; line-height: 1.75; color: var(--bark-lt); }
+
+    .products-section { background: var(--forest); padding: 6rem 2.5rem; }
+    .products-header { max-width: 1200px; margin: 0 auto 3rem; }
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; max-width: 1200px; margin: 0 auto; }
+    .product-card { background: var(--card); overflow: hidden; transition: transform 0.25s, box-shadow 0.25s; }
+    .product-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(28,43,26,0.16); }
+    .card-img { height: 220px; overflow: hidden; }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; display: block; }
+    .product-card:hover .card-img img { transform: scale(1.06); }
+    .card-body { padding: 1.4rem 1.5rem 1.6rem; }
+    .card-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: var(--birch); margin-bottom: 0.45rem; }
+    .card-desc { font-size: 0.9rem; line-height: 1.65; color: var(--bark-lt); }
+
+    .photo-break { height: 420px; overflow: hidden; position: relative; }
+    .photo-break img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; display: block; }
+    .photo-break-overlay { position: absolute; inset: 0; background: linear-gradient(to right, rgba(28,43,26,0.78) 0%, rgba(28,43,26,0.08) 65%); display: flex; align-items: center; padding: 0 5rem; }
+    .photo-break-text { color: var(--birch); max-width: 480px; }
+    .photo-break-text h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3.5vw, 3rem); font-weight: 900; line-height: 1.1; margin-bottom: 1rem; }
+    .photo-break-text p { font-size: 1rem; line-height: 1.65; color: rgba(247,243,236,0.8); font-weight: 300; }
+
+    .gallery-strip { display: flex; gap: 4px; height: 280px; overflow: hidden; }
+    .gallery-strip-item { flex: 1; overflow: hidden; }
+    .gallery-strip-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s; }
+    .gallery-strip-item:hover img { transform: scale(1.06); }
+
+    .process-section { background: var(--forest); padding: 6rem 2.5rem; }
+    .process-inner { max-width: 1200px; margin: 0 auto; }
+    .process-section .section-label { color: var(--cedar); }
+    .process-section .section-title { color: var(--birch); }
+    .process-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2rem; margin-top: 3.5rem; }
+    .step { border-top: 2px solid rgba(200,169,110,0.3); padding-top: 1.5rem; }
+    .step-num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; color: var(--cedar); opacity: 0.6; line-height: 1; margin-bottom: 0.8rem; }
+    .step-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--birch); margin-bottom: 0.5rem; }
+    .step-desc { font-size: 0.88rem; line-height: 1.65; color: var(--bark-lt); }
+
+    .trio-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 360px; gap: 4px; }
+    .trio-grid-item { overflow: hidden; }
+    .trio-grid-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s; }
+    .trio-grid-item:hover img { transform: scale(1.05); }
+
+    .contact-section { background: var(--forest); padding: 6rem 2.5rem; }
+    .contact-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+    .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+    .form-group label { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; color: var(--moss); }
+    .form-group input, .form-group select, .form-group textarea { background: var(--card); border: 1.5px solid rgba(212,175,112,0.3); padding: 0.78rem 1rem; font-family: 'Source Sans 3', sans-serif; font-size: 0.95rem; color: var(--birch); outline: none; transition: border-color 0.2s, background 0.2s; width: 100%; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--cedar); background: #1E2E20; }
+    .form-group textarea { resize: vertical; min-height: 110px; }
+    .btn-submit { background: var(--cedar); color: var(--forest); border: none; padding: 1rem 2rem; font-family: 'Source Sans 3', sans-serif; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+    .btn-submit:hover { background: #E0B85A; }
+    .info-item { display: flex; gap: 0.8rem; align-items: flex-start; margin-bottom: 1.2rem; }
+    .info-icon { font-size: 1.2rem; }
+    .info-label { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; color: var(--cedar); }
+    .info-val { font-size: 0.95rem; color: var(--birch); }
+
+    footer { background: #0A140B; color: rgba(247,243,236,0.65); text-align: center; padding: 2rem; }
+    .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--birch); margin-bottom: 0.4rem; }
+    .footer-logo span { color: var(--cedar); }
+    .footer-copy { font-size: 0.8rem; }
+
+
+    .nav-toggle { display: none; background: none; border: none; cursor: pointer; padding: 0.4rem; }
+    .nav-toggle span { display: block; width: 22px; height: 2px; background: var(--birch); margin: 5px 0; border-radius: 1px; transition: 0.2s; }
+    .nav-links { transition: max-height 0.3s ease; }
+    @media (max-width: 900px) {
+      .nav-toggle { display: block; }
+      .nav-links { display: none; position: absolute; top: 100%; right: 0; left: 0; background: rgba(28,43,26,0.98); flex-direction: column; padding: 1rem 2rem 1.5rem; gap: 1.2rem; max-height: 0; overflow: hidden; }
+      .nav-links.open { display: flex; max-height: 400px; }
+    }
+
+    @media (max-width: 800px) {
+      .about-inner, .contact-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+      .mosaic { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .mosaic-item.tall { grid-row: span 1; }
+      .trio-grid { grid-template-columns: 1fr; height: auto; }
+      .trio-grid-item { height: 220px; }
+      .hero-content { padding: 0 1.5rem 3rem; }
+      .btn-primary, .btn-outline { display: block; width: fit-content; margin: 0.6rem 0 0 0; }
+      .btn-outline { margin-left: 0; }
+      nav { padding: 1rem 1.2rem; }
+      .nav-links { gap: 1rem; }
+      .strip { gap: 1.2rem; }
+    }
+/* Lightbox styles */
+.lightbox-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.92);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+.lightbox-overlay.active { display: flex; }
+.lightbox-img {
+  max-width: 90vw;
+  max-height: 90vh;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lightbox-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  font-size: 28px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+  z-index: 10;
+  user-select: none;
+}
+.lightbox-arrow:hover { background: rgba(255,255,255,0.3); }
+.lightbox-arrow.left { left: 20px; }
+.lightbox-arrow.right { right: 20px; }
+.lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: 10;
+}
+.lightbox-close:hover { background: rgba(255,255,255,0.3); }
+img { cursor: pointer; }
+  
+.lightbox-gallery-btn {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--cedar, #D0A44C);
+  color: #0D1A0E;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.5rem 1.2rem;
+  border-radius: 2px;
+  z-index: 11;
+}
+.lightbox-gallery-btn:hover { background: #E0B85A; }
+
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Bonsai <span>Building</span></div>
+  <button class="nav-toggle" aria-label="Menu"><span></span><span></span><span></span></button>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#products">Structures</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+    <li><a href="downpayment.html">Down Payment</a></li>
+    <li><a href="#contact">Get a Quote</a></li>
+  </ul>
+</nav>
+
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Sheds & Lean-Tos · Willamette Valley & Northwest Oregon</p>
+    <h1>Built for<span class="gold">the land.</span></h1>
+    <p class="hero-sub">Durable sheds, lean-tos, and small outdoor structures for animal protection, storage, and equipment. Built to fit your property and last.</p>
+    <a href="#contact" class="btn-primary">Get a Free Quote</a>
+    <a href="gallery.html" class="btn-outline">View Gallery</a>
+  </div>
+</section>
+
+<div class="strip">
+  <span class="strip-item">Storage Sheds</span><span class="strip-dot"></span>
+  <span class="strip-item">Horse Sheds</span><span class="strip-dot"></span>
+  <span class="strip-item">Goat/Sheep Shelters</span><span class="strip-dot"></span>
+  <span class="strip-item">Livestock/Pets</span><span class="strip-dot"></span>
+  <span class="strip-item">Equipment Storage</span>
+</div>
+
+<div class="mosaic">
+  <div class="mosaic-item tall"><img loading="lazy" decoding="async" src="images/shed05.jpg" alt="Green open lean-to shelter" /></div>
+  <div class="mosaic-item"><img loading="lazy" decoding="async" src="images/shed16.jpg" alt="Green gable storage shed" /></div>
+  <div class="mosaic-item"><img loading="lazy" decoding="async" src="images/shed03.jpg" alt="Red metal lean-to" /></div>
+  <div class="mosaic-item tall"><img loading="lazy" decoding="async" src="images/shed12.jpg" alt="Green field lean-to" /></div>
+  <div class="mosaic-item"><img loading="lazy" decoding="async" src="images/shed01.jpg" alt="Beige wooden shed" /></div>
+  <div class="mosaic-item"><img loading="lazy" decoding="async" src="images/shed04.jpg" alt="Blue storage shed" /></div>
+</div>
+
+<section class="about-section" id="about">
+  <div class="about-inner">
+    <div class="about-photos">
+      <div class="about-photo tall"><img loading="lazy" decoding="async" src="images/shed07.jpg" alt="Green gable shed" /></div>
+      <div class="about-photo"><img loading="lazy" decoding="async" src="images/shed08.jpg" alt="Red metal structure" /></div>
+      <div class="about-photo"><img loading="lazy" decoding="async" src="images/shed09.jpg" alt="Beige shed" /></div>
+    </div>
+    <div>
+      <p class="section-label">About Bonsai Building</p>
+      <h2 class="section-title">Sheds, lean-tos, and practical outdoor structures.</h2>
+      <p class="section-body">Hi, I’m David, a licensed contractor in Oregon. Specializing in building small, functional structures for the Willamette Valley and Northwest Oregon — storage sheds, goat sheds, horse lean-tos, pet shelters, and equipment buildings. Generally 200 sq ft and below, with some options up to 400 sq ft — built to fit your property and last. Built solid, sized right, and made for the weather and use out here in Oregon. I’d love to discuss your project, answer your questions, and find something suited to your needs.</p>
+    </div>
+  </div>
+</section>
+
+<section class="products-section" id="products">
+  <div class="products-header">
+    <p class="section-label">What I Build</p>
+    <h2 class="section-title">Small structures for storage, animals, and equipment.</h2>
+    <p class="section-body">Serving the Willamette Valley and Northwest Oregon.</p>
+  </div>
+  <div class="products-grid">
+    <div class="product-card">
+      <div class="card-img"><img loading="lazy" decoding="async" src="images/shed10.jpg" alt="Storage shed" /></div>
+      <div class="card-body">
+        <div class="card-name">Storage Sheds</div>
+        <div class="card-desc">Simple, sturdy sheds for tools, equipment, and general storage. Metal or wood siding, gable or lean-to roof.</div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="card-img"><img loading="lazy" decoding="async" src="images/shed11.jpg" alt="Goat shed" /></div>
+      <div class="card-body">
+        <div class="card-name">Goat Sheds & Animal Shelters</div>
+        <div class="card-desc">Compact shelters for goats, small livestock, or other animals. Enclosed or partially open designs with durable materials that handle Oregon weather.</div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="card-img"><img loading="lazy" decoding="async" src="images/shed13.jpg" alt="Horse lean-to" /></div>
+      <div class="card-body">
+        <div class="card-name">Goat/Sheep Shelter</div>
+        <div class="card-desc">Compact shelters for goats and sheep. Enclosed or partially open designs with durable materials that handle Oregon weather.</div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="card-img"><img loading="lazy" decoding="async" src="images/shed14.jpg" alt="Pet shelter" /></div>
+      <div class="card-body">
+        <div class="card-name">Livestock/Pets</div>
+        <div class="card-desc">Shelters for livestock and larger pets like llamas, goats, sheep, or horses. Weather-resistant, well-ventilated, and practical for Oregon conditions.</div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="card-img"><img loading="lazy" decoding="async" src="images/shed15.jpg" alt="Equipment storage" /></div>
+      <div class="card-body">
+        <div class="card-name">Equipment & Utility Storage</div>
+        <div class="card-desc">Lean-tos and small buildings for mowers, tools, feed, or farm equipment. Metal or wood, open or enclosed, kept practical.</div>
+      </div>
+    </div>
+    <div class="product-card">
+      <div class="card-img"><img loading="lazy" decoding="async" src="images/shed18.jpg" alt="Custom small structure" /></div>
+      <div class="card-body">
+        <div class="card-name">Custom Options</div>
+        <div class="card-desc">I can build some custom options for animal protection or storage when you need something a little different.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="photo-break">
+  <img loading="lazy" decoding="async" src="images/shed20.jpg" alt="Lean-to in field" />
+  <div class="photo-break-overlay">
+    <div class="photo-break-text">
+      <h2>Sized for your land.</h2>
+      <p>Practical structures that protect animals, store equipment, and handle Northwest Oregon weather.</p>
+    </div>
+  </div>
+</div>
+
+<section id="process" class="process-section">
+  <div class="process-inner">
+    <p class="section-label">How It Works</p>
+    <h2 class="section-title">From idea to finished structure.</h2>
+    <div class="process-steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-title">Tell us what you need</div>
+        <div class="step-desc">Fill out the quote form or text me. Share the intended use (storage, animals, equipment), approximate size, and your location in the Willamette Valley or Northwest Oregon.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-title">Optional on-site consultation</div>
+        <div class="step-desc">If it helps, I can come out to look at the site, take measurements, and talk through the layout. Completely optional — I can also work from photos and measurements you provide.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-title">Quote & approval</div>
+        <div class="step-desc">You get a clear written quote. Once approved, I schedule the build and source materials.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-title">Build & handover</div>
+        <div class="step-desc">I build on site, keep the area clean, and walk you through the finished structure before I leave.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="gallery-strip">
+  <div class="gallery-strip-item"><img loading="lazy" decoding="async" src="images/shed22.jpg" alt="Open lean-to" /></div>
+  <div class="gallery-strip-item"><img loading="lazy" decoding="async" src="images/shed23.jpg" alt="Red structure" /></div>
+  <div class="gallery-strip-item"><img loading="lazy" decoding="async" src="images/shed24.jpg" alt="Beige shed" /></div>
+  <div class="gallery-strip-item"><img loading="lazy" decoding="async" src="images/shed25.jpg" alt="Blue shed" /></div>
+  <div class="gallery-strip-item"><img loading="lazy" decoding="async" src="images/shed26.jpg" alt="Green gable" /></div>
+</div>
+
+<section id="contact" class="contact-section">
+  <div class="contact-inner">
+    <div class="contact-info">
+      <p class="section-label">Get in Touch</p>
+      <h2 class="section-title">Ready to start<br>your build?</h2>
+      <p class="section-body">Tell me about the shed, lean-to, or small structure you need. I serve the Willamette Valley and Northwest Oregon and will get back to you as soon as I can.</p>
+      <div class="info-item"><span class="info-icon">💬</span><div><div class="info-label">Text</div><div class="info-val">(503) 509-4271</div><div style="font-size:0.9rem; color:var(--birch); margin-top:0.3rem;">Text me and I’ll call you back as soon as I can.</div></div></div>
+      <div class="info-item"><span class="info-icon">✉️</span><div><div class="info-label">Email</div><div class="info-val">bonsaibuildingllc@gmail.com</div></div></div>
+      <div class="info-item"><span class="info-icon">📍</span><div><div class="info-label">Service Area</div><div class="info-val">Willamette Valley & Northwest Oregon</div></div></div>
+    </div>
+    <div>
+      <form class="contact-form" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="c028b028-781a-41c3-9903-2ba32332f433">
+        <input type="checkbox" name="botcheck" style="display:none">
+        <input type="hidden" name="subject" value="New Quote Request — Bonsai Building">
+        <input type="hidden" name="from_name" value="Bonsai Building Website">
+        <div class="form-row">
+          <div class="form-group"><label>First Name</label><input type="text" name="first_name" placeholder="Jane" required /></div>
+          <div class="form-group"><label>Last Name</label><input type="text" name="last_name" placeholder="Smith" required /></div>
+        </div>
+        <div class="form-group"><label>Email</label><input type="email" name="email" placeholder="jane@example.com" required /></div>
+        <div class="form-group"><label>Phone (optional)</label><input type="tel" name="phone" placeholder="(555) 000-0000" /></div>
+        <div class="form-group">
+          <label>What are you looking to build?</label>
+          <select name="structure">
+            <option value="">Select a structure…</option>
+            <option>Storage Shed</option>
+            <option>Goat Shed / Animal Shelter</option>
+            <option>Goat/Sheep Shelter</option>
+            <option>Livestock/Pets</option>
+            <option>Equipment / Utility Storage</option>
+            <option>Custom Options</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Tell me more</label><textarea name="message" placeholder="Size, location in Willamette Valley / NW Oregon, intended use, timeline…"></textarea></div>
+        <div class="form-group" id="success-msg" style="display:none; color:#4A6741; font-weight:600; font-size:1rem;">
+          ✅ Your request was sent! I'll be in touch as soon as I can.
+        </div>
+        <button type="submit" class="btn-submit">Send My Request</button>
+      </form>
+      <script>
+        const form = document.querySelector('.contact-form');
+        form.addEventListener('submit', async function(e) {
+          e.preventDefault();
+          const btn = form.querySelector('.btn-submit');
+          btn.textContent = 'Sending…';
+          btn.disabled = true;
+          const data = new FormData(form);
+          const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: data });
+          const json = await res.json();
+          if (json.success) {
+            form.reset();
+            document.getElementById('success-msg').style.display = 'block';
+            btn.textContent = 'Sent!';
+          } else {
+            btn.textContent = 'Something went wrong — try again';
+            btn.disabled = false;
+          }
+        });
+      </script>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Bonsai <span>Building</span></div>
+  <p class="footer-copy">© 2026 Bonsai Building. Sheds & Lean-Tos · Willamette Valley & Northwest Oregon. All rights reserved.</p>
+</footer>
+
+
+
+<script>
+document.querySelectorAll('.nav-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelector('.nav-links').classList.toggle('open');
+  });
+});
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.querySelector('.nav-links').classList.remove('open');
+  });
+});
+</script>
+<script>
+(function() {
+  const ALL_SITE_IMAGES = ["images/shed05.jpg", "images/shed16.jpg", "images/shed03.jpg", "images/shed12.jpg", "images/shed01.jpg", "images/shed04.jpg", "images/shed07.jpg", "images/shed08.jpg", "images/shed09.jpg", "images/shed10.jpg", "images/shed11.jpg", "images/shed13.jpg", "images/shed14.jpg", "images/shed15.jpg", "images/shed18.jpg", "images/shed20.jpg", "images/shed22.jpg", "images/shed23.jpg", "images/shed24.jpg", "images/shed25.jpg", "images/shed26.jpg", "images/shed02.jpg", "images/shed06.jpg", "images/shed17.jpg", "images/shed19.jpg", "images/shed27.jpg", "images/shed28.jpg", "images/shed29.jpg", "images/shed30.jpg", "images/shed31.jpg", "images/shed32.jpg", "images/shed33.jpg", "images/shed34.jpg", "images/shed35.jpg", "images/shed36.jpg", "images/shed37.jpg", "images/frog-jump.jpg"];
+
+  // Preload all images for faster switching
+  ALL_SITE_IMAGES.forEach(src => { const i = new Image(); i.src = src; });
+
+  const images = Array.from(document.querySelectorAll('img')).filter(img => img.src && !img.src.includes('data:'));
+  const isGalleryPage = window.location.pathname.includes('gallery');
+
+  // On gallery page show full list; elsewhere one of each (already unique)
+  const srcs = ALL_SITE_IMAGES.map(p => new URL(p, window.location.href).href);
+
+  const overlay = document.createElement('div');
+  overlay.className = 'lightbox-overlay';
+  overlay.innerHTML = `
+    <button class="lightbox-close" aria-label="Close">&times;</button>
+    <a href="gallery.html" class="lightbox-gallery-btn">View Gallery</a>
+    <button class="lightbox-arrow left" aria-label="Previous">&#8249;</button>
+    <img class="lightbox-img" alt="">
+    <button class="lightbox-arrow right" aria-label="Next">&#8250;</button>
+  `;
+  document.body.appendChild(overlay);
+
+  const lbImg = overlay.querySelector('.lightbox-img');
+  const closeBtn = overlay.querySelector('.lightbox-close');
+  const leftArrow = overlay.querySelector('.lightbox-arrow.left');
+  const rightArrow = overlay.querySelector('.lightbox-arrow.right');
+
+  let currentIndex = 0;
+  let isOpen = false;
+
+  
+  function resetZoom() {
+    scale = 1;
+    offsetX = 0;
+    currentPull = 0;
+    if (typeof lbImg !== 'undefined' && lbImg) {
+      lbImg.style.transform = '';
+      lbImg.style.transition = 'transform 0.2s ease';
+    }
+  }
+  function openLightbox(clickedSrc) {
+    resetZoom();
+    const full = new URL(clickedSrc, window.location.href).href;
+    currentIndex = srcs.findIndex(s => s === full || s.endsWith(clickedSrc.split('/').pop()));
+    if (currentIndex < 0) currentIndex = 0;
+    lbImg.src = srcs[currentIndex];
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    isOpen = true;
+  }
+
+  function closeLightbox() {
+    overlay.classList.remove('active');
+    document.body.style.overflow = '';
+    isOpen = false;
+  }
+
+  function showNext() {
+    resetZoom();
+    currentIndex = (currentIndex + 1) % srcs.length;
+    lbImg.src = srcs[currentIndex];
+  }
+
+  function showPrev() {
+    resetZoom();
+    currentIndex = (currentIndex - 1 + srcs.length) % srcs.length;
+    lbImg.src = srcs[currentIndex];
+  }
+
+  leftArrow.addEventListener('click', (e) => { e.stopPropagation(); showPrev(); });
+  rightArrow.addEventListener('click', (e) => { e.stopPropagation(); showNext(); });
+  closeBtn.addEventListener('click', closeLightbox);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeLightbox(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (!isOpen) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') showPrev();
+    if (e.key === 'ArrowRight') showNext();
+  });
+
+  
+
+  
+  let scale = 1;
+  let offsetX = 0;
+  let startDistance = 0;
+  let startScale = 1;
+  let startOffsetX = 0;
+  let pullStartY = 0;
+  let currentPull = 0;
+  let lowestY = 0;          // lowest screen Y reached this gesture
+  let isPulling = false;
+  let lastTap = 0;
+  let panStartX = 0;
+  let isPanning = false;
+  let didPanThisGesture = false;
+  let wasAtEdgeAtStart = false;
+
+  function getDistance(t1, t2) {
+    return Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+  }
+
+  function applyTransform() {
+    const pullScale = Math.max(0.35, 1 - currentPull / 350);
+    const y = currentPull * 0.25;
+    lbImg.style.transform = `translate(${offsetX}px, ${y}px) scale(${scale * pullScale})`;
+    lbImg.style.transition = (isPulling || isPanning) ? 'none' : 'transform 0.2s ease';
+  }
+
+  function maxPan() {
+    if (scale <= 1.01) return 0;
+    const w = lbImg.offsetWidth || window.innerWidth * 0.9;
+    return (w * (scale - 1)) / 2;
+  }
+
+  overlay.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      startDistance = getDistance(e.touches[0], e.touches[1]);
+      startScale = scale;
+      isPulling = false;
+      isPanning = false;
+    } else if (e.touches.length === 1) {
+      const t = e.touches[0];
+      pullStartY = t.clientY;
+      panStartX = t.clientX;
+      startOffsetX = offsetX;
+      currentPull = 0;
+      lowestY = t.clientY;
+      isPulling = true;
+      isPanning = false;
+      didPanThisGesture = false;
+      const limit = maxPan();
+      wasAtEdgeAtStart = (offsetX <= -limit + 12) || (offsetX >= limit - 12);
+    }
+  }, { passive: true });
+
+  overlay.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      const dist = getDistance(e.touches[0], e.touches[1]);
+      scale = Math.min(2, Math.max(1, startScale * (dist / startDistance)));
+      if (scale <= 1.01) offsetX = 0;
+      applyTransform();
+      return;
+    }
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      const dx = t.clientX - panStartX;
+      const dy = t.clientY - pullStartY;
+      const angle = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI);
+      const isMostlyVertical = angle > 55 && angle < 125;
+
+      // Track lowest point on screen live
+      if (t.clientY > lowestY) lowestY = t.clientY;
+
+      if (isMostlyVertical && dy > 10 && scale <= 1.05) {
+        // Pull-down visual follows finger; do not reset until lift
+        isPulling = true;
+        isPanning = false;
+        currentPull = Math.max(0, dy);
+        applyTransform();
+      } else if (Math.abs(dx) > Math.abs(dy) && scale > 1.05) {
+        // Pan while zoomed
+        e.preventDefault();
+        isPanning = true;
+        isPulling = false;
+        currentPull = 0;
+        didPanThisGesture = true;
+        const limit = maxPan();
+        offsetX = Math.max(-limit, Math.min(limit, startOffsetX + dx));
+        applyTransform();
+      }
+    }
+  }, { passive: false });
+
+  overlay.addEventListener('touchend', (e) => {
+    if (e.touches.length === 0) {
+      const endY = e.changedTouches[0] ? e.changedTouches[0].clientY : pullStartY;
+      const movedUp = endY < lowestY - 1; // any upward movement at all
+
+      // Double-tap
+      const now = Date.now();
+      if (now - lastTap < 320 && Math.abs(currentPull) < 15 && !didPanThisGesture && !isPulling) {
+        if (scale <= 1.05) scale = 2;
+        else { scale = 1; offsetX = 0; }
+        applyTransform();
+        lastTap = 0;
+      } else {
+        lastTap = now;
+      }
+
+      // Decide close only on lift
+      if (isPulling && currentPull > 80 && scale <= 1.05) {
+        if (movedUp) {
+          // moved back up any amount → stay open, snap back to full size
+          currentPull = 0;
+          applyTransform();
+        } else {
+          closeLightbox();
+        }
+      } else {
+        currentPull = 0;
+        applyTransform();
+      }
+
+      isPulling = false;
+      isPanning = false;
+    }
+    if (e.touches.length < 2) startDistance = 0;
+  }, { passive: true });
+
+  // Photo switching
+  let swipeStartX = 0;
+  overlay.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) swipeStartX = e.touches[0].clientX;
+  }, { passive: true });
+  overlay.addEventListener('touchend', (e) => {
+    if (e.touches.length > 0 || e.changedTouches.length !== 1) return;
+    if (didPanThisGesture) return;
+
+    const dx = e.changedTouches[0].clientX - swipeStartX;
+    const dy = e.changedTouches[0].clientY - pullStartY;
+    const angle = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI);
+    const isHorizontal = angle < 40 || angle > 140;
+    if (!isHorizontal || Math.abs(dx) < 50) return;
+
+    if (scale <= 1.05) {
+      if (dx < 0) showNext(); else showPrev();
+    } else if (wasAtEdgeAtStart) {
+      // Already at edge when this swipe started → switch
+      if (dx < 0) showNext(); else showPrev();
+    }
+  }, { passive: true });
+  const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+  images.forEach(img => {
+    if (isTouch) {
+      let startX = 0, startY = 0, moved = false, startTime = 0;
+      img.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX; startY = e.touches[0].clientY; moved = false; startTime = Date.now();
+      }, { passive: true });
+      img.addEventListener('touchmove', (e) => {
+        if (Math.abs(e.touches[0].clientX - startX) > 12 || Math.abs(e.touches[0].clientY - startY) > 12) moved = true;
+      }, { passive: true });
+      img.addEventListener('touchend', (e) => {
+        if (!moved && Date.now() - startTime < 400) { e.preventDefault(); openLightbox(img.src); }
+      });
+    } else {
+      img.addEventListener('click', () => openLightbox(img.src));
+    }
+  });
+})();
+</script>
+
+<script>
+(function() {
+  const ALL_SITE_IMAGES = ["images/shed05.jpg", "images/shed16.jpg", "images/shed03.jpg", "images/shed12.jpg", "images/shed01.jpg", "images/shed04.jpg", "images/shed07.jpg", "images/shed08.jpg", "images/shed09.jpg", "images/shed10.jpg", "images/shed11.jpg", "images/shed13.jpg", "images/shed14.jpg", "images/shed15.jpg", "images/shed18.jpg", "images/shed20.jpg", "images/shed22.jpg", "images/shed23.jpg", "images/shed24.jpg", "images/shed25.jpg", "images/shed26.jpg", "images/shed02.jpg", "images/shed06.jpg", "images/shed17.jpg", "images/shed19.jpg", "images/shed27.jpg", "images/shed28.jpg", "images/shed29.jpg", "images/shed30.jpg", "images/shed31.jpg", "images/shed32.jpg", "images/shed33.jpg", "images/shed34.jpg", "images/shed35.jpg", "images/shed36.jpg", "images/shed37.jpg", "images/frog-jump.jpg"];
+
+  // Gentle progressive preload: start after page is interactive, one image every 120ms
+  function gentlePreload() {
+    let i = 0;
+    function loadNext() {
+      if (i >= ALL_SITE_IMAGES.length) return;
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = ALL_SITE_IMAGES[i];
+      i++;
+      setTimeout(loadNext, 120);
+    }
+    // Wait until the browser is idle
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(() => setTimeout(loadNext, 400), { timeout: 2000 });
+    } else {
+      setTimeout(loadNext, 800);
+    }
+  }
+  gentlePreload();
+})();
+</script>
+
+</body>
+</html>
